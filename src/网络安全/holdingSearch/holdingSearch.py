@@ -264,7 +264,7 @@ class EnterInfoSearch(object):
             self.data_list = []
 
     def banner(self):
-        print("""
+        print(r"""
  _           _     _ _              ______                        _     
 | |         | |   | (_)            / _____)                      | |    
 | |__   ___ | | __| |_ ____   ____( (____  _____ _____  ____ ____| |__  
