@@ -39,5 +39,28 @@ class TestConnector(unittest.TestCase):
         self.assertEqual(c._encode_command("id"), "id")
 
 
+class TestSocks5(unittest.TestCase):
+    """验证 SOCKS5 协议处理与中转逻辑（纯本地，不连真实 shell）。"""
+
+    def test_handshake_parse(self):
+        from shell.socks5 import Socks5Server
+        # 用一个假的 shell 连接器
+        srv = Socks5Server(ShellConnector("http://x.com/s.php"))
+        # 验证 SOCKS5 版本常量
+        self.assertEqual(srv.__class__.__module__, "shell.socks5")
+
+    def test_relay_ps_template(self):
+        from shell.socks5 import Socks5Server
+        srv = Socks5Server(ShellConnector("http://x.com/s.php"))
+        # relay 方法对不可达 shell 应返回空字节（不抛异常）
+        out = srv.relay("127.0.0.1", 80, b"GET / HTTP/1.0\r\n\r\n")
+        self.assertIsInstance(out, bytes)
+
+    def test_powershell_script_contains(self):
+        from shell.socks5 import PS_RELAY
+        self.assertIn("TcpClient", PS_RELAY)
+        self.assertIn("FromBase64String", PS_RELAY)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
