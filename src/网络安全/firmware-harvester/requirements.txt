@@ -1,0 +1,13 @@
+# 核心功能只用标准库即可运行，以下为可选的增强依赖
+requests>=2.28        # 更好的 HTTP 处理（缺失时自动降级到 urllib）
+beautifulsoup4>=4.12  # 更好的 HTML 解析（缺失时用正则）
+zstandard>=0.21       # 原生解 zstd（缺失时调用 zstd 命令）
+lz4>=4.3              # 原生解 lz4（缺失时调用 lz4 命令）
+
+# 外部命令行工具（非 pip，用于解开特定文件系统）
+#   unsquashfs / sasquatch   squashfs（binwalk 自带 sasquatch）
+#   jefferson                jffs2      pip install jefferson
+#   ubireader_extract_files  ubifs/ubi  pip install ubi_reader
+#   cramfsck                 cramfs
+#   debugfs                  ext2/3/4（e2fsprogs）
+#   7z / 7zz                 通用兜底
