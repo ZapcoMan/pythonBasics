@@ -89,27 +89,41 @@ class TestReporter(unittest.TestCase):
 
 
 class TestDetectorThreading(unittest.TestCase):
-    """验证多线程检测接口。"""
+    """验证多线程检测逻辑（用 mock 替换网络检测，仅测并发框架）。"""
 
-    def test_detect_many_threads(self):
+    def test_detect_many_threads_parallel(self):
+        from unittest import mock
         from sqlinject import detector, crawler
-        # 构造一批假目标（本地不存在的地址，检测会快速失败返回 None）
+
         targets = [
             crawler.Target(f"http://127.0.0.1:1/x{i}", "GET", "id", "1", other_params={})
             for i in range(20)
         ]
-        # 多线程跑，应正常返回（空列表，因为连不上）
-        hits = detector.detect_many(targets, threads=5, timeout=1)
+
+        # mock 掉 detect_target，返回 None，验证多线程框架正确收集结果
+        with mock.patch.object(detector, "detect_target", return_value=None):
+            hits = detector.detect_many(targets, threads=5, timeout=1)
         self.assertEqual(hits, [])
 
-    def test_detect_many_single_thread(self):
+    def test_detect_many_collects_hits(self):
+        from unittest import mock
         from sqlinject import detector, crawler
+
         targets = [
-            crawler.Target("http://127.0.0.1:1/x", "GET", "id", "1", other_params={})
-            for _ in range(5)
+            crawler.Target(f"http://x.com/a", "GET", "id", "1", other_params={}),
+            crawler.Target(f"http://x.com/b", "GET", "id", "1", other_params={}),
         ]
-        hits = detector.detect_many(targets, threads=1, timeout=1)
-        self.assertEqual(hits, [])
+        hit = {"url": "http://x.com/a", "method": "GET", "param": "id",
+               "type": "boolean", "vulnerable": True}
+
+        def fake_detect(url, method, param, other_params=None, headers=None,
+                        timeout=15, run_bool=True, run_time=True):
+            return hit if "a" in url else None
+
+        with mock.patch.object(detector, "detect_target", side_effect=fake_detect):
+            hits = detector.detect_many(targets, threads=4)
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0]["url"], "http://x.com/a")
 
 
 class TestCrawlerThreading(unittest.TestCase):
