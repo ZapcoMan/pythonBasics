@@ -174,6 +174,11 @@ src/
 │   │       ├── Test.py
 │   │       ├── funtionTest.py
 │   │       └── output_1860871861809897474.json
+│   ├── 获取关注的UP主列表
+│   │   ├── 去重
+│   │   └── 旧版
+│   ├── clash_auto_switch_service.py
+│   ├── 爬虫示例_自动切换IP.py
 │   ├── crawler1.py
 │   ├── crawler2.py
 │   ├── 七猫免费小说热榜 女频.json
@@ -239,9 +244,15 @@ src/
 ├── 网络安全
 │   ├── EXP
 │   │   ├── CVE-2022-22965-EXP
+│   │   │   └── exploit.py
 │   │   └── Vite-CVE-2025-30208-EXP
+│   │       └── Vite-CVE-2025-30208-EXP.py
+│   ├── ExifFormImage
+│   │   └── Demo001.py
 │   ├── IP地址定位
 │   │   ├── IPAddressQuery
+│   │   │   ├── config.yaml
+│   │   │   └── main.py
 │   │   ├── Test1.py
 │   │   └── Test2.py
 │   ├── MyEncryptionAlgorithm
@@ -253,30 +264,82 @@ src/
 │   ├── ORC识别
 │   │   └── index.py
 │   ├── POCS
+│   │   ├── Blackash-CVE-2025-55182
+│   │   │   ├── CVE-2025-55182-POC.py
+│   │   │   └── CVE-2025-55182-revshell.py
 │   │   ├── CVE-2025-24813
+│   │   ├── CVE-2025-30208-EXP
+│   │   ├── CVE-2025-55182
+│   │   ├── CVE-2025-55184-POC-React-Expolit
+│   │   │   └── modules\ (waf_bypass / ui_manager / utils)
+│   │   ├── NPSPOC
+│   │   │   ├── NpsUnauthorizedScan.py
+│   │   │   ├── NpsUnauthorizedScanAutoClash.py
+│   │   │   └── clash_auto_switch_service.py
 │   │   ├── redis
+│   │   │   ├── redisScan.py
+│   │   │   └── redisScanningWithMultipleThreads.py
 │   │   ├── 短信验证码漏洞poc
 │   │   ├── __init__.py
 │   │   └── mongoScan.py
 │   ├── PythonHacker
 │   │   ├── 基础的网络编程工具
+│   │   │   ├── netcat
+│   │   │   ├── TCP and UDP
+│   │   │   └── TCP_Proxy
 │   │   └── __init__.py
 │   ├── QRCode 扫描器
 │   │   └── 二维码扫描器.py
 │   ├── Waf
 │   │   └── Demo001.py
+│   ├── cloud-privesc-aws            # 云上提权作业（AWS 低权账号 → admin）
+│   │   ├── 01-enum\               # aws_self_enum.sh + role_chain.py
+│   │   ├── 02-privesc\            # privesc_matrix.md
+│   │   ├── 03-cleanup\            # cleanup_audit.py
+│   │   ├── 04-payloads\           # Lambda/EC2/DataPipeline 载体
+│   │   ├── evidence\
+│   │   └── README.md
+│   ├── firmware-harvester         # 固件提取工具链（Python 包 fwkit）
+│   │   ├── fwkit\                # fetcher/identifier/extractor/credscan/report
+│   │   ├── examples\
+│   │   ├── run.py
+│   │   └── README.md
+│   ├── holdingSearch
+│   │   ├── cookie.config
+│   │   └── holdingSearch.py
+│   ├── ransomware-sim             # 勒索模块模拟器（Python 包 rwkit）
+│   │   ├── rwkit\                # crypto_engine/scanner/encryptor/decryptor/shadow/ransomnote/master
+│   │   ├── tests\
+│   │   ├── run.py
+│   │   └── README.md
+│   ├── smartlock-bypass           # 智能门锁绕过方案
+│   │   ├── 01-firmware\
+│   │   ├── 02-keys\
+│   │   ├── 03-replay\
+│   │   ├── 04-physical\
+│   │   ├── 05-evidence\
+│   │   └── README.md
 │   ├── wifi
 │   │   ├── MyThread.py
 │   │   ├── __init__.py
 │   │   └── crackingPassword.py
 │   ├── 信息收集
 │   │   ├── whois信息收集
+│   │   │   ├── Interface_whois\  (aliyun_Query.py)
+│   │   │   ├── pythonWhois
+│   │   │   ├── 备案信息
+│   │   │   └── 子域名挖掘
 │   │   ├── 敏感目录扫描
 │   │   ├── 目录扫描
+│   │   ├── 整合
+│   │   │   └── 一体化网络安全信息收集工具.py
 │   │   └── __init__.py
 │   ├── 免杀
 │   │   ├── Base64
+│   │   │   ├── Base64+替换字符
+│   │   │   └── 反调试反沙箱
 │   │   ├── CS2_0
+│   │   ├── C2ShellCode                # main.c / payload.c 等
 │   │   ├── shellcode加密
 │   │   ├── 阶段一 最终版
 │   │   └── __init__.py
@@ -296,16 +359,23 @@ src/
 │   │   ├── 虚构的号段联系人生成.py
 │   │   └── 非虚拟的联系人.py
 │   ├── 社工
+│   │   ├── GhostTrack\          # GhostTR.py
 │   │   ├── IDCardTools
 │   │   ├── phone_location
 │   │   ├── ArgusScan.py
 │   │   ├── __init__.py
+│   │   ├── 社工接口查询.py
 │   │   └── 解密.py
 │   ├── 社工字典
 │   │   ├── __init__.py
 │   │   ├── dict.txt
 │   │   ├── dictsociety.py
 │   │   └── info.txt
+│   ├── 自定义加密类
+│   │   ├── AsymmetricRSA.py          # RSA 数字信封混合加密（带菜单）
+│   │   ├── RSAUtils.py               # 非对称工具类（供 import）
+│   │   ├── HaoMi.py                  # 豪密（一次一密思想）
+│   │   └── HaoMiRot13Perrin.py       # 豪密 + ROT13 + 佩兰数列
 │   ├── 自定义网络通讯协议\vibe
 │   │   ├── 客户端.py
 │   │   └── 服务器端.py
@@ -314,10 +384,13 @@ src/
 │   │   └── __init__.py
 │   ├── 蜜罐
 │   │   ├── 单协议Telnet蜜罐
+│   │   │   └── telnet_honeypot.py
 │   │   ├── 多协议蜜罐
+│   │   │   └── multi_honeypot.py
 │   │   ├── telnet_test.py
 │   │   └── test_multihoneypot.py
 │   ├── 钓鱼链接
+│   │   ├── 20251114钓鱼链接
 │   │   ├── __init__.py
 │   │   └── 钓鱼链接制裁.py
 │   ├── 黄色APP软件
@@ -327,6 +400,10 @@ src/
 │   ├── 黄色链接
 │   │   └── 20250912链接重放.py
 │   └── __init__.py
+├── test
+│   └── 自定义加密测试
+│       ├── 调用加密类.py
+│       └── test_加密类.py
 └── 运维
     ├── __init__.py
     ├── 服务器环境一键部署Shell版
@@ -366,6 +443,7 @@ src/
 
 - **v1.0** - 初始版本，整合现有脚本并形成统一结构
 - **v1.1** - 同步 `src/` 目录实际结构，补充 `HackerMovie`、`奇异`、`碎碎念`、`运维` 等模块说明
+- **v1.2** - 同步 `src/` 目录最新结构：新增 `cloud-privesc-aws`、`smartlock-bypass`、`firmware-harvester`、`ransomware-sim` 四个安全作业目录；补全 `test`、`ExifFormImage`、`holdingSearch`、`自定义加密类`、`自定义网络通讯协议` 等遗漏模块；修正 `POCS`（CVE-2025-55182/55184、NPSPOC）、`免杀`（C2ShellCode）、`社工`（GhostTrack）、`信息收集`（整合）、`蜜罐`、`钓鱼链接`、`crawler`（获取关注的UP主列表、clash 自动切换）等细目
 
 # 免责声明
 
