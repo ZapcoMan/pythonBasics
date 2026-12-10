@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>支持与下载 - 示例厂商页面</title></head>
+<body>
+<h1>服务支持 / 下载中心</h1>
+<p>（用于演示 fwkit fetch 的链接解析：真实厂商页面结构更复杂，通常还有分页、JS 渲染与登录）</p>
+
+<ul>
+  <li><a href="support/firmware-list.html">固件下载</a></li>
+  <li><a href="support/manuals.html">产品手册</a></li>
+  <li><a href="support/drivers.html">驱动程序</a></li>
+</ul>
+
+<h2>最新固件</h2>
+<table>
+  <tr>
+    <td>RT-AX88U 固件 3.0.0.4.386</td>
+    <td><a href="test-fw.bin">下载</a></td>
+  </tr>
+  <tr>
+    <td>RT-AX88U 固件 3.0.0.4.388（含安全更新）</td>
+    <td><a href="files/RT-AX88U_3.0.0.4.388_firmware.zip">下载</a></td>
+  </tr>
+</table>
+
+<!-- 真实页面里常见：直链写在 JS 变量或 data 属性里 -->
+<a href="#" data-download-url="files/RT-AC68U_3.0.0.4.386.trx">RT-AC68U</a>
+
+<script>
+  var mirrors = ["files/RT-AX88U_3.0.0.4.388_firmware.zip"];
+</script>
+</body>
+</html>
