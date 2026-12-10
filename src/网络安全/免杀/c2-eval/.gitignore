@@ -1,0 +1,5 @@
+out/
+*.exe
+*.log
+__pycache__/
+c2_results.log
