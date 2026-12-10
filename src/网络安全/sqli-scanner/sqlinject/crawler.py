@@ -109,15 +109,31 @@ class Target:
         return f"<Target {self.method} {self.url} param={self.param}>"
 
 
+def _fetch(url: str, headers: Dict, timeout: int) -> Optional[str]:
+    """抓取单个页面，返回 HTML 或 None。"""
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", errors="ignore")
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def crawl(
     seed_url: str,
     max_pages: int = 50,
     same_domain: bool = True,
     timeout: int = 10,
     headers: Optional[Dict] = None,
+    threads: int = 10,
 ) -> List[Target]:
-    """爬取站点，返回所有可注入目标（表单参数 + GET 参数）。"""
-    import urllib.request
+    """多线程爬取站点，返回所有可注入目标（表单参数 + GET 参数）。
+
+    采用工作队列模型：多个线程并发抓取页面，主线程维护访问集合与目标列表。
+    """
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
 
     headers = headers or {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -130,31 +146,26 @@ def crawl(
     visited: Set[str] = set()
     queue: List[str] = [seed_url]
     targets: List[Target] = []
+    lock = threading.Lock()
 
-    while queue and len(visited) < max_pages:
-        url = queue.pop(0)
-        if url in visited:
-            continue
-        if same_domain and urllib.parse.urlparse(url).netloc != seed_host:
-            continue
-        visited.add(url)
+    def process(url: str) -> None:
+        """抓取并解析单个页面，向队列追加新链接、向 targets 追加目标。"""
+        html = _fetch(url, headers, timeout)
+        if html is None:
+            return
 
-        try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                html = resp.read().decode("utf-8", errors="ignore")
-        except Exception:  # noqa: BLE001
-            continue
+        new_links = []
+        new_targets = []
 
-        # 1. 提取链接，继续爬取
+        # 1. 提取链接
         for link in extract_links(html, url):
-            if link not in visited and len(visited) < max_pages:
-                queue.append(link)
+            new_links.append(link)
 
         # 2. GET 参数目标
-        for p in extract_get_params(url):
-            other = {q["name"]: q["value"] for q in extract_get_params(url) if q["name"] != p["name"]}
-            targets.append(Target(url, "GET", p["name"], p["value"], other_params=other))
+        get_params = extract_get_params(url)
+        for p in get_params:
+            other = {q["name"]: q["value"] for q in get_params if q["name"] != p["name"]}
+            new_targets.append(Target(url, "GET", p["name"], p["value"], other_params=other))
 
         # 3. 表单参数目标
         for f in parse_forms(html, url):
@@ -162,7 +173,32 @@ def crawl(
                 if not inp.get("name"):
                     continue
                 other = {i["name"]: i.get("value", "") for i in f["inputs"] if i["name"] != inp["name"]}
-                targets.append(Target(f["action"], f["method"], inp["name"],
-                                      inp.get("value", ""), form=f, other_params=other))
+                new_targets.append(Target(f["action"], f["method"], inp["name"],
+                                          inp.get("value", ""), form=f, other_params=other))
+
+        with lock:
+            for link in new_links:
+                if link not in visited and len(visited) < max_pages and link not in queue:
+                    queue.append(link)
+            targets.extend(new_targets)
+
+    while queue and len(visited) < max_pages:
+        # 取一批 URL 交给线程池处理
+        batch = []
+        with lock:
+            while queue and len(batch) < threads and len(visited) + len(batch) < max_pages:
+                url = queue.pop(0)
+                if url in visited:
+                    continue
+                if same_domain and urllib.parse.urlparse(url).netloc != seed_host:
+                    continue
+                visited.add(url)
+                batch.append(url)
+
+        if not batch:
+            break
+
+        with ThreadPoolExecutor(max_workers=len(batch)) as pool:
+            list(pool.map(process, batch))
 
     return targets
