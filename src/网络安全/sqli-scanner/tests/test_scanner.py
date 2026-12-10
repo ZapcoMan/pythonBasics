@@ -88,5 +88,39 @@ class TestReporter(unittest.TestCase):
                 self.assertIn("param", f.read())
 
 
+class TestDetectorThreading(unittest.TestCase):
+    """验证多线程检测接口。"""
+
+    def test_detect_many_threads(self):
+        from sqlinject import detector, crawler
+        # 构造一批假目标（本地不存在的地址，检测会快速失败返回 None）
+        targets = [
+            crawler.Target(f"http://127.0.0.1:1/x{i}", "GET", "id", "1", other_params={})
+            for i in range(20)
+        ]
+        # 多线程跑，应正常返回（空列表，因为连不上）
+        hits = detector.detect_many(targets, threads=5, timeout=1)
+        self.assertEqual(hits, [])
+
+    def test_detect_many_single_thread(self):
+        from sqlinject import detector, crawler
+        targets = [
+            crawler.Target("http://127.0.0.1:1/x", "GET", "id", "1", other_params={})
+            for _ in range(5)
+        ]
+        hits = detector.detect_many(targets, threads=1, timeout=1)
+        self.assertEqual(hits, [])
+
+
+class TestCrawlerThreading(unittest.TestCase):
+    """验证多线程爬取接口签名与基本行为。"""
+
+    def test_crawl_threads_param(self):
+        from sqlinject import crawler
+        # 不存在的域名，应快速返回空列表（不抛异常）
+        targets = crawler.crawl("http://127.0.0.1:1/", max_pages=3, threads=4, timeout=1)
+        self.assertEqual(targets, [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
