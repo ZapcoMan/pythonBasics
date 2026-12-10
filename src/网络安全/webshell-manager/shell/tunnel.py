@@ -83,3 +83,14 @@ class Tunnel:
             f'if($r.TcpTestSucceeded){{ \'{subnet}._  OPEN\' }} }}"'
         )
         return self.shell.command(ps)
+
+    # ---- SOCKS5 代理 ----
+    def start_socks5(self, bind_host: str = "127.0.0.1", bind_port: int = 1080):
+        """在本机启动 SOCKS5 代理，经 WebShell 转发到目标内网。
+
+        返回 Socks5Server 实例（需持有引用以保持运行）。
+        """
+        from .socks5 import Socks5Server
+        server = Socks5Server(self.shell, bind_host, bind_port)
+        server.start()
+        return server
