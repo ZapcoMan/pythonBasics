@@ -1,0 +1,6 @@
+# 输出与测试产物，勿提交
+out/
+*.db
+*.csv
+*.txt
+!.gitignore
