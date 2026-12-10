@@ -19,10 +19,11 @@ def run_scan(
     run_time: bool = True,
     output: Optional[str] = None,
     headers: Optional[dict] = None,
+    threads: int = 10,
 ) -> List[dict]:
     """完整扫描流程，返回命中结果列表。"""
-    print(f"[*] 开始爬取: {url}")
-    targets = crawler.crawl(url, max_pages=max_pages, headers=headers)
+    print(f"[*] 开始爬取: {url}（{threads} 线程）")
+    targets = crawler.crawl(url, max_pages=max_pages, headers=headers, threads=threads)
     print(f"[*] 发现 {len(targets)} 个可注入目标")
 
     if not targets:
@@ -33,8 +34,15 @@ def run_scan(
             print("[!] 无可检测目标")
             return []
 
-    print("[*] 开始检测注入点...")
-    hits = detector.detect_many(targets, headers=headers, timeout=timeout)
+    print(f"[*] 开始检测注入点...（{threads} 线程）")
+    hits = detector.detect_many(
+        targets,
+        headers=headers,
+        timeout=timeout,
+        threads=threads,
+        on_progress=lambda d, t: print(f"\r[*] 检测进度 {d}/{t}", end="", flush=True),
+    )
+    print()
 
     print(f"[+] 命中 {len(hits)} 个注入点")
     for h in hits:
@@ -56,6 +64,7 @@ def main(argv=None) -> int:
     p.add_argument("--no-time", action="store_true", help="跳过时间盲注")
     p.add_argument("-o", "--output", help="报告输出路径（.json/.csv/.html）")
     p.add_argument("--cookie", help="自定义 Cookie 头")
+    p.add_argument("--threads", type=int, default=10, help="并发线程数（爬取+检测，默认 10）")
     p.add_argument("--list-payloads", action="store_true", help="列出所有内置 payload 后退出")
 
     args = p.parse_args(argv)
@@ -85,6 +94,7 @@ def main(argv=None) -> int:
         run_time=not args.no_time,
         output=args.output,
         headers=headers,
+        threads=args.threads,
     )
     return 0 if hits else 1
 
