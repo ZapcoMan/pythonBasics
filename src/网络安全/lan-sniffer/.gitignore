@@ -1,0 +1,4 @@
+output/
+*.pcap
+*.log
+__pycache__/
