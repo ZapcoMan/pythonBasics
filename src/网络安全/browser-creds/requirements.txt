@@ -1,0 +1,5 @@
+# 必装：Chromium AES-GCM / CBC、Firefox 3DES 解密
+cryptography>=3.4
+
+# 可选备选：AES 降级实现（cryptography 缺失时自动使用）
+pycryptodome>=3.15
