@@ -30,6 +30,9 @@ python run.py http://target.com/ -o report.html
 # 带 Cookie（登录态）
 python run.py http://target.com/ --cookie "PHPSESSID=xxx" -o report.json
 
+# 多线程加速（爬取 + 检测并发，默认 10）
+python run.py http://target.com/ --threads 30
+
 # 只做时间盲注（慢但准）
 python run.py http://target.com/ --no-bool
 
@@ -39,11 +42,12 @@ python run.py --list-payloads
 
 ## 检测流程
 
-1. **爬取**：从种子 URL 递归抓取页面，提取 `<form>` 表单（action/method/input）、链接 GET 参数、JS 内嵌 URL
+1. **爬取（多线程）**：从种子 URL 并发抓取页面，提取 `<form>` 表单（action/method/input）、链接 GET 参数、JS 内嵌 URL
 2. **报错型探测**：注入 `'`、`"`、`OR 1=1` 等，匹配 SQL 错误特征串
 3. **布尔盲注**：发送 `AND 1=1` / `AND 1=2` 成对 payload，比对响应长度差异（默认阈值 10%）
 4. **时间盲注**：注入 `SLEEP(5)` / `pg_sleep(5)` / `WAITFOR DELAY` 等，测量响应耗时（默认阈值 4s）
-5. **导出**：命中注入点连同完整 payload 导出为 JSON/CSV/HTML
+5. **检测（多线程）**：`detect_many` 用线程池并发检测目标，`--threads` 控制并发数
+6. **导出**：命中注入点连同完整 payload 导出为 JSON/CSV/HTML
 
 ## 内置 WAF 绕过变体
 
