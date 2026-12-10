@@ -9,7 +9,9 @@
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional
+import threading
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Callable, Dict, List, Optional
 
 from . import blind, payloads as pl
 
@@ -75,11 +77,32 @@ def detect_many(
     targets,
     headers: Optional[Dict] = None,
     timeout: int = 15,
+    threads: int = 10,
+    on_progress: Optional[Callable[[int, int], None]] = None,
 ) -> List[Dict]:
-    """批量检测目标列表，返回所有命中的结果。"""
+    """批量检测目标列表（多线程），返回所有命中的结果。
+
+    参数:
+      threads: 并发线程数（默认 10）
+      on_progress: 进度回调 (已完成数, 总数)
+    """
     hits: List[Dict] = []
-    for t in targets:
-        r = detect_target(t.url, t.method, t.param, t.other_params, headers, timeout)
-        if r:
-            hits.append(r)
+    total = len(targets)
+    done = 0
+    lock = threading.Lock()
+
+    def _detect(t):
+        return t, detect_target(t.url, t.method, t.param, t.other_params, headers, timeout)
+
+    with ThreadPoolExecutor(max_workers=max(1, threads)) as pool:
+        futures = [pool.submit(_detect, t) for t in targets]
+        for fut in as_completed(futures):
+            t, r = fut.result()
+            with lock:
+                done += 1
+                if r:
+                    hits.append(r)
+                if on_progress:
+                    on_progress(done, total)
+
     return hits
