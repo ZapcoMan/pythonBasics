@@ -162,3 +162,7 @@ cython_debug/
 #.idea/
 /.codebuddy/
 /.workbuddy/
+output/
+*.pcap
+*.log
+__pycache__/
